@@ -4,7 +4,7 @@ load_dotenv()
 from fastapi import FastAPI, Request
 from fastapi.responses import RedirectResponse
 from app.database import Base, engine
-from app.routers import auth, projects, admin, billing
+from app.routers import auth, projects, admin, billing, telegram
 from sqlalchemy import text
 
 Base.metadata.create_all(bind=engine)
@@ -92,6 +92,7 @@ app.include_router(auth.router)
 app.include_router(projects.router)
 app.include_router(billing.router)
 app.include_router(admin.router)
+app.include_router(telegram.router)
 
 
 @app.get("/")

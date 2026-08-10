@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, Numeric, String, Float, Boolean, DateTime, ForeignKey, JSON, Text, Index
+from sqlalchemy import Column, Integer, BigInteger, Numeric, String, Float, Boolean, DateTime, ForeignKey, JSON, Text, Index
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
 from app.database import Base
@@ -140,3 +140,44 @@ class CreditTransaction(Base):
     created_at = Column(DateTime(timezone=True), server_default=func.now())
 
     user = relationship("User", back_populates="transactions")
+
+
+class Appeal(Base):
+    """Звернення з Telegram-бота сайту — один запис на кожен унікальний чат."""
+
+    __tablename__ = "appeals"
+
+    id = Column(Integer, primary_key=True)
+    telegram_chat_id = Column(BigInteger, unique=True, index=True, nullable=False)
+    telegram_user_id = Column(BigInteger, nullable=True)
+    username = Column(String, nullable=True)
+    full_name = Column(String, nullable=True)
+    status = Column(String, default="open")             # open | closed
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    last_message_at = Column(DateTime(timezone=True), server_default=func.now())
+
+    messages = relationship(
+        "AppealMessage", back_populates="appeal",
+        cascade="all, delete-orphan", order_by="AppealMessage.id",
+    )
+
+    @property
+    def display_name(self) -> str:
+        if self.full_name:
+            return self.full_name
+        if self.username:
+            return f"@{self.username}"
+        return f"ID {self.telegram_chat_id}"
+
+
+class AppealMessage(Base):
+    __tablename__ = "appeal_messages"
+
+    id = Column(Integer, primary_key=True)
+    appeal_id = Column(Integer, ForeignKey("appeals.id", ondelete="CASCADE"), nullable=False)
+    direction = Column(String, nullable=False)           # in (від користувача) | out (від адміна)
+    text = Column(Text, nullable=False)
+    admin_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+    appeal = relationship("Appeal", back_populates="messages")

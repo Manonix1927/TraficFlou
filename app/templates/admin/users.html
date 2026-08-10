@@ -8,6 +8,9 @@
       <p class="text-slate-400 text-sm mt-1">{{ t('admin.total_users') }}: {{ users|length }}</p>
     </div>
     <div class="flex items-center gap-3">
+      <a href="/admin/appeals" class="bg-slate-700 hover:bg-slate-600 text-white px-4 py-2 rounded-lg text-sm font-semibold transition">
+        {{ t('admin.appeals') }}
+      </a>
       <a href="/admin/orders" class="bg-slate-700 hover:bg-slate-600 text-white px-4 py-2 rounded-lg text-sm font-semibold transition">
         {{ t('admin.orders') }}
       </a>
