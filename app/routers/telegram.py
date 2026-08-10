@@ -8,7 +8,7 @@ from datetime import datetime
 from fastapi import APIRouter, Body, Header, HTTPException
 from fastapi.responses import JSONResponse
 
-from app.core.telegram import ADMIN_CHAT_ID, WEBHOOK_SECRET, send_message
+from app.core.telegram import ADMIN_CHAT_IDS, WEBHOOK_SECRET, notify_admins
 
 router = APIRouter()
 
@@ -69,9 +69,9 @@ def telegram_webhook(
 
         # Сповіщення адміну — тільки на нове/повторно відкрите звернення,
         # не на кожне повідомлення в межах уже відкритого діалогу.
-        if (is_new or reopened) and ADMIN_CHAT_ID:
+        if (is_new or reopened) and ADMIN_CHAT_IDS:
             who = f"@{appeal.username}" if appeal.username else (appeal.full_name or str(chat_id))
-            send_message(ADMIN_CHAT_ID, f"🆕 Нове звернення від {who}:\n\n{text}")
+            notify_admins(f"🆕 Нове звернення від {who}:\n\n{text}")
     finally:
         db.close()
 

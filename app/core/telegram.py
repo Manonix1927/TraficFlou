@@ -16,8 +16,10 @@ log = logging.getLogger(__name__)
 
 BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "")
 
-# Чат, куди бот шле сповіщення про нові звернення (власник/адмін сайту).
+# Чат(и), куди бот шле сповіщення про нові звернення (власник/адміни сайту).
+# Можна вказати декілька через кому: "189486991,319075420".
 ADMIN_CHAT_ID = os.getenv("TELEGRAM_ADMIN_CHAT_ID", "")
+ADMIN_CHAT_IDS = [cid.strip() for cid in ADMIN_CHAT_ID.split(",") if cid.strip()]
 
 # Telegram додає цей заголовок до кожного апдейта на вебхук — звіряємо,
 # щоб відкидати підроблені запити. Виводиться з токена (а не рандомиться
@@ -45,6 +47,13 @@ def send_message(chat_id, text: str) -> bool:
     except Exception as e:
         log.error("Telegram sendMessage failed: %s", e)
         return False
+
+
+def notify_admins(text: str) -> None:
+    """Шле text усім ID з ADMIN_CHAT_IDS. Фейл одного не блокує решту."""
+    for chat_id in ADMIN_CHAT_IDS:
+        if not send_message(chat_id, text):
+            log.warning("Не вдалося сповістити admin chat_id=%s", chat_id)
 
 
 def set_webhook(base_url: str) -> dict:
