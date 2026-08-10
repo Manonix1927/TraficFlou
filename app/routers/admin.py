@@ -186,12 +186,17 @@ def admin_setup_webhook(
     """
     Одноразова адмінська дія: реєструє URL цього сервера як вебхук бота.
     Базовий URL береться з PUBLIC_BASE_URL (постав на Railway), інакше —
-    з хоста поточного запиту (працює, якщо проксі коректно віддає https).
+    з хоста поточного запиту.
+
+    Схему для фолбеку примусово ставимо на https: Railway (і будь-який
+    проксі з TLS-термінацією) передає застосунку звичайний http-запит,
+    тож request.url.scheme тут завжди буде "http", хоча зовні сайт віддає
+    https. Telegram вебхук без https в будь-якому разі не прийме.
     """
     import os
     from app.core.telegram import set_webhook
 
-    base = os.getenv("PUBLIC_BASE_URL") or str(request.base_url)
+    base = os.getenv("PUBLIC_BASE_URL") or str(request.base_url).replace("http://", "https://", 1)
     result = set_webhook(base)
     if result.get("ok"):
         return RedirectResponse("/admin/appeals?webhook_result=ok", status_code=302)
