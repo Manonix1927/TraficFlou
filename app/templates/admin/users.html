@@ -59,7 +59,7 @@
             </span>
           </td>
           <td class="px-6 py-4 text-slate-400 text-xs">
-            {{ u.created_at.strftime('%d.%m.%Y %H:%M') if u.created_at else '—' }}
+            {{ (u.created_at | localtime).strftime('%d.%m.%Y %H:%M') if u.created_at else '—' }}
           </td>
           <td class="px-6 py-4">
             {% if u.is_admin %}

@@ -274,6 +274,7 @@ def project_timeline(
 ):
     """Кліки по хвилинах за останні `minutes` — для живого графіка."""
     from datetime import datetime, timedelta
+    from app.core.timeutil import to_local
 
     project = db.query(models.Project).filter(
         models.Project.id == project_id,
@@ -310,7 +311,8 @@ def project_timeline(
 
     points = [
         {
-            "t": (since + timedelta(minutes=i)).strftime("%H:%M"),
+            # since/now у коді — UTC (utcnow); на графіку показуємо київський час
+            "t": to_local(since + timedelta(minutes=i)).strftime("%H:%M"),
             "v": buckets.get(i, 0),
         }
         for i in range(minutes)

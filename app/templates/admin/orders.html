@@ -46,7 +46,7 @@
             </span>
           </td>
           <td class="px-5 py-3 text-slate-400">
-            {{ order.created_at.strftime('%d.%m.%Y %H:%M') if order.created_at else '—' }}
+            {{ (order.created_at | localtime).strftime('%d.%m.%Y %H:%M') if order.created_at else '—' }}
           </td>
           <td class="px-5 py-3">
             {% if order.status == 'pending' %}
