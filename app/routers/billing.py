@@ -115,6 +115,13 @@ def create_order(
     )
     db.add(order)
     db.commit()
+
+    from app.core.telegram import notify_admins
+    notify_admins(
+        f"💳 Нова заявка на оплату №{order.id}: {user.email} (ID {user.public_id})\n"
+        f"{order.plan_name} — {order.credits} кредитів на {order.amount} {order.currency}"
+    )
+
     return RedirectResponse(f"/billing/order/{order.id}", status_code=302)
 
 

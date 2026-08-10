@@ -47,6 +47,10 @@ def register(request: Request, email: str = Form(...), password: str = Form(...)
     user = models.User(email=email, password_hash=hash_password(password), credits=1000)  # 1000 кредитов при регистрации
     db.add(user)
     db.commit()
+
+    from app.core.telegram import notify_admins
+    notify_admins(f"🆕 Нова реєстрація: {user.email} (ID {user.public_id})")
+
     token = create_token(user.id)
     response = RedirectResponse("/dashboard", status_code=302)
     response.set_cookie("access_token", token, httponly=True, max_age=30 * 86400)
