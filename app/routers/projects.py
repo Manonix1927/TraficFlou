@@ -1,15 +1,11 @@
-import json
-import math
 import re
 import requests as http_requests
-from concurrent.futures import ThreadPoolExecutor, as_completed
-from fastapi import APIRouter, Depends, Request, Form, HTTPException, BackgroundTasks
+from fastapi import APIRouter, Depends, Request, Form, HTTPException
 from fastapi.responses import RedirectResponse, HTMLResponse, JSONResponse
 from sqlalchemy.orm import Session
 from app.database import get_db
 from app import models
 from app.auth import get_current_user
-from app.core.gcollect import send_hit, pick_weighted
 from app.core.pages import normalize_pages
 
 router = APIRouter()
@@ -398,86 +394,6 @@ def update_project(
     flag_modified(project, "pages")
     db.commit()
     return RedirectResponse(f"/projects/{project_id}", status_code=302)
-
-
-def _send_hits_sync(project_id: int, user_id: int, count: int, tid: str, site_url: str, sources: dict, geo: dict, gtm_id: str, device=None, pages_enabled: bool = False, pages: dict = None):
-    """Синхронная отправка хитов — используется для немедленного запуска."""
-    from app.database import SessionLocal
-    from app.core.credits import reserve_credits, refund_credits
-    if not sources or not geo:
-        return
-    db = SessionLocal()
-    try:
-        # Атомарно резервируем кредиты до отправки (защита от overspend)
-        reserved = reserve_credits(db, user_id, count)
-        if reserved <= 0:
-            return
-        count = reserved
-
-        from app.core.devices import normalize_device
-        device_map = normalize_device(device)
-        # Цільові сторінки — тільки якщо фіча увімкнена і список не порожній,
-        # інакше кожен хіт іде на site_url без підміни шляху
-        target_pages = pages if (pages_enabled and pages) else None
-
-        jobs = [
-            (
-                tid, site_url, pick_weighted(geo), pick_weighted(sources), None, gtm_id,
-                pick_weighted(device_map), pick_weighted(target_pages) if target_pages else None,
-            )
-            for _ in range(count)
-        ]
-        ok = 0
-        logs = []
-        with ThreadPoolExecutor(max_workers=10) as ex:
-            futures = {ex.submit(send_hit, *j): j for j in jobs}
-            for f in as_completed(futures):
-                r = f.result()
-                if r["status"] == 204:
-                    ok += 1
-                    logs.append(models.HitLog(
-                        project_id=project_id, country=r.get("country"),
-                        source=r.get("source"), medium=r.get("medium", "none"), status=204,
-                    ))
-        db.bulk_save_objects(logs)
-        # Возвращаем кредиты за неотправленные хиты
-        refund_credits(db, user_id, count - ok)
-        project = db.query(models.Project).filter(models.Project.id == project_id).first()
-        if project: project.hits_sent = (project.hits_sent or 0) + ok
-        db.commit()
-    finally:
-        db.close()
-
-
-@router.post("/projects/{project_id}/send-now")
-def send_now(
-    project_id: int,
-    background_tasks: BackgroundTasks,
-    db: Session = Depends(get_db),
-    user: models.User = Depends(get_current_user),
-):
-    project = db.query(models.Project).filter(
-        models.Project.id == project_id, models.Project.user_id == user.id
-    ).first()
-    if not project:
-        raise HTTPException(404)
-    if user.credits <= 0:
-        raise HTTPException(400, "Недостаточно кредитов")
-    if not project.sources or not project.geo:
-        raise HTTPException(400, "Настройте источники трафика и гео-таргетинг")
-
-    # Порция за 1 минуту
-    count = min(max(1, math.ceil(project.daily_hits / 1440)), user.credits, 50)
-
-    background_tasks.add_task(
-        _send_hits_sync,
-        project_id=project.id, user_id=user.id, count=count,
-        tid=project.ga_tid, site_url=project.site_url,
-        sources=project.sources, geo=project.geo, gtm_id=project.gtm_id,
-        device=project.device,
-        pages_enabled=project.pages_enabled, pages=project.pages_map,
-    )
-    return JSONResponse({"ok": True, "count": count})
 
 
 @router.post("/projects/{project_id}/delete")

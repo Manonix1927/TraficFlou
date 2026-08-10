@@ -22,11 +22,6 @@
       <p class="text-slate-400 text-sm mt-1">{{ project.site_url }} · <span class="text-blue-400 font-mono">{{ project.ga_tid }}</span></p>
     </div>
     <div class="flex items-center gap-3">
-      <button id="sendNowBtn" onclick="sendNow()"
-        class="flex items-center gap-2 px-5 py-2.5 rounded-xl font-semibold text-sm bg-blue-600 hover:bg-blue-500 text-white transition">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
-        <span id="sendNowLabel">{{ t('proj.send_now') }}</span>
-      </button>
       <form method="post" action="/projects/{{ project.id }}/toggle">
         <button type="submit" class="px-5 py-2.5 rounded-xl font-semibold text-sm transition
           {% if project.status == 'active' %}bg-slate-700 hover:bg-slate-600 text-white{% else %}bg-green-600 hover:bg-green-500 text-white{% endif %}">
@@ -334,28 +329,6 @@
 </div>
 
 <script>
-async function sendNow() {
-  const btn = document.getElementById('sendNowBtn');
-  const label = document.getElementById('sendNowLabel');
-  btn.disabled = true; label.textContent = '{{ t('proj.sending') }}';
-  try {
-    const r = await fetch('/projects/{{ project.id }}/send-now', {method:'POST'});
-    // Session expired → server redirects to /login; fetch follows it and
-    // returns HTML, so r.json() would throw. Detect and send user to login.
-    if (r.redirected) { location.href = r.url; return; }
-    if (!r.ok) {
-      let msg = '{{ t('common.error') }}';
-      try { const e = await r.json(); if (e.detail) msg = e.detail; } catch(_) {}
-      label.textContent = msg; btn.disabled = false; return;
-    }
-    const data = await r.json();
-    if (data.ok) {
-      label.textContent = '✓ {{ t('proj.sent_ok') }} ' + data.count + ' {{ t('proj.hits') }}';
-      setTimeout(() => location.reload(), 2000);
-    } else { label.textContent = '{{ t('common.error') }}'; btn.disabled = false; }
-  } catch(e) { label.textContent = '{{ t('common.error') }}'; btn.disabled = false; }
-}
-
 // ── Live traffic chart ───────────────────────────────────────
 // ВАЖНО: інстанс Chart.js тримаємо в замиканні, а не в об'єкті Alpine.
 // Alpine загортає свої дані в реактивний Proxy, і Chart.js під ним

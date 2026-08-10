@@ -74,7 +74,6 @@ TRANSLATIONS = {
 
         # ── Проєкт ─────────────────────────────────────────────
         "proj.all_projects": "Всі проєкти",
-        "proj.send_now": "Надіслати зараз",
         "proj.pause": "Пауза",
         "proj.resume": "Запустити",
         "proj.hits_sent": "Надіслано хітів",
@@ -104,13 +103,11 @@ TRANSLATIONS = {
         "proj.detect_error": "Помилка запиту — введіть GA4 ID вручну",
         "proj.enter_ga_id": "Вкажіть GA4 Measurement ID",
         "proj.save_settings": "Зберегти налаштування",
-        "proj.sending": "Надсилаємо…",
         "proj.name": "Назва проєкту",
         "proj.name_placeholder": "Мій сайт",
         "proj.site_url": "URL сайту",
         "proj.ga_id": "GA4 Measurement ID",
         "proj.delete_confirm": "Видалити проєкт? Дію не можна скасувати.",
-        "proj.sent_ok": "Надіслано",
         "proj.hits": "хітів",
 
         # ── Графік активності ──────────────────────────────────
@@ -242,7 +239,6 @@ TRANSLATIONS = {
         "dash.empty_btn": "Создать проект",
 
         "proj.all_projects": "Все проекты",
-        "proj.send_now": "Отправить сейчас",
         "proj.pause": "Пауза",
         "proj.resume": "Запустить",
         "proj.hits_sent": "Отправлено хитов",
@@ -272,13 +268,11 @@ TRANSLATIONS = {
         "proj.detect_error": "Ошибка запроса — введите GA4 ID вручную",
         "proj.enter_ga_id": "Укажите GA4 Measurement ID",
         "proj.save_settings": "Сохранить настройки",
-        "proj.sending": "Отправляем…",
         "proj.name": "Название проекта",
         "proj.name_placeholder": "Мой сайт",
         "proj.site_url": "URL сайта",
         "proj.ga_id": "GA4 Measurement ID",
         "proj.delete_confirm": "Удалить проект? Действие нельзя отменить.",
-        "proj.sent_ok": "Отправлено",
         "proj.hits": "хитов",
 
         "chart.title": "Активные сессии",
@@ -407,7 +401,6 @@ TRANSLATIONS = {
         "dash.empty_btn": "Create project",
 
         "proj.all_projects": "All projects",
-        "proj.send_now": "Send now",
         "proj.pause": "Pause",
         "proj.resume": "Start",
         "proj.hits_sent": "Hits sent",
@@ -437,13 +430,11 @@ TRANSLATIONS = {
         "proj.detect_error": "Request error — enter the GA4 ID manually",
         "proj.enter_ga_id": "Enter the GA4 Measurement ID",
         "proj.save_settings": "Save settings",
-        "proj.sending": "Sending…",
         "proj.name": "Project name",
         "proj.name_placeholder": "My site",
         "proj.site_url": "Site URL",
         "proj.ga_id": "GA4 Measurement ID",
         "proj.delete_confirm": "Delete this project? This cannot be undone.",
-        "proj.sent_ok": "Sent",
         "proj.hits": "hits",
 
         "chart.title": "Active sessions",
