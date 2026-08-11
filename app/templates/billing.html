@@ -75,7 +75,7 @@
         {{ '{:,}'.format(plan.credits).replace(',', ' ') }} {{ t('billing.plan_credits') }}
       </p>
       <p class="text-slate-500 text-xs mt-1 flex-1">
-        {{ symbol }}{{ plan.per_1k }} {{ t('billing.per_credit') }}
+        {{ symbol }}{{ '%.2f'|format(plan.per_1k) }} {{ t('billing.per_credit') }}
       </p>
 
       {% if pending_order %}

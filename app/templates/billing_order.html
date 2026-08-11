@@ -64,7 +64,7 @@
         (t('billing.iban'), requisites.iban),
         (t('billing.edrpou'), requisites.edrpou),
         (t('billing.bank'), requisites.bank),
-        (t('billing.amount'), symbol ~ '{:,.2f}'.format(order.amount|float))
+        (t('billing.amount'), symbol ~ '{:,.2f}'.format(order.amount|float).replace(',', ' '))
       ] %}
       {% for label, value in rows %}
       {% if value %}

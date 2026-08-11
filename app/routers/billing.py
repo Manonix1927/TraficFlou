@@ -20,6 +20,7 @@ from app.core.plans import (
     FOP_REQUISITES,
     PLANS,
     base_price,
+    discount_percent,
     final_price,
     get_plan,
     plan_name,
@@ -41,9 +42,9 @@ def _localized_plans(lang: str) -> list:
             "popular": p.get("popular", False),
             "base_price": base_price(p),
             "price": final_price(p),
-            "discount_percent": p.get("discount_percent", 0),
+            "discount_percent": discount_percent(p),
             # ціна за 1000 кредитів після знижки — щоб було видно вигоду більших планів
-            "per_1k": round(final_price(p) / (p["credits"] / 1000), 4),
+            "per_1k": round(final_price(p) / (p["credits"] / 1000), 2),
         }
         for p in PLANS
     ]

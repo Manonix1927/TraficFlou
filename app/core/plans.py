@@ -17,29 +17,29 @@ CLICK_PRICE = 0.0058
 
 # key — стабільний ідентифікатор, потрапляє в замовлення.
 # credits — скільки кредитів нараховується (1 кредит = 1 хіт/клік).
-# discount_percent — знижка від base_price саме для цього плану (0, якщо
-# немає); показується плашкою "-N%" тільки на планах, де вона задана.
+# final_price — необов'язкове перевизначення підсумкової ціни (щоб влучити
+# в конкретну маркетингову цифру, а не в те, що дає рівний % від base_price).
+# Якщо final_price не задано — ціна = base_price (знижки немає).
 PLANS = [
     {
         "key": "start",
         "name": {"uk": "Старт", "ru": "Старт", "en": "Start"},
         "credits": 50_000,
         "popular": False,
-        "discount_percent": 0,
     },
     {
         "key": "business",
         "name": {"uk": "Бізнес", "ru": "Бизнес", "en": "Business"},
         "credits": 500_000,
         "popular": True,
-        "discount_percent": 0,
+        "final_price": 1999.00,
     },
     {
         "key": "max",
         "name": {"uk": "Максимум", "ru": "Максимум", "en": "Max"},
         "credits": 2_000_000,
         "popular": False,
-        "discount_percent": 15,
+        "final_price": 6796.60,
     },
 ]
 
@@ -74,8 +74,22 @@ def base_price(plan: dict) -> float:
 
 def final_price(plan: dict) -> float:
     """Ціна після знижки цього плану — те, що реально платить клієнт."""
-    discount = plan.get("discount_percent", 0)
-    return round(base_price(plan) * (1 - discount / 100), 2)
+    if "final_price" in plan:
+        return round(plan["final_price"], 2)
+    return base_price(plan)
+
+
+def discount_percent(plan: dict) -> int:
+    """
+    Округлений % знижки для плашки "-N%". Рахується від реальних цін
+    (base_price vs final_price), а не з окремого поля — щоб цифра на
+    бейджі завжди відповідала фактичній економії, без розсинхрону.
+    """
+    base = base_price(plan)
+    final = final_price(plan)
+    if final >= base:
+        return 0
+    return round((base - final) / base * 100)
 
 
 def requisites_ready() -> bool:
