@@ -335,10 +335,12 @@ def toggle_project(
         raise HTTPException(404)
     if project.status == "active":
         project.status = "paused"
+        project.pause_reason = "manual"
     else:
         if user.credits <= 0:
             raise HTTPException(400, "Недостаточно кредитов")
         project.status = "active"
+        project.pause_reason = None
     db.commit()
     return RedirectResponse(f"/projects/{project_id}", status_code=302)
 

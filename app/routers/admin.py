@@ -270,7 +270,12 @@ def admin_toggle_project(
     project = db.query(models.Project).filter(models.Project.id == pid).first()
     if not project:
         raise HTTPException(404)
-    project.status = "paused" if project.status == "active" else "active"
+    if project.status == "active":
+        project.status = "paused"
+        project.pause_reason = "manual"
+    else:
+        project.status = "active"
+        project.pause_reason = None
     db.commit()
     return RedirectResponse(f"/admin/users/{project.user_id}", status_code=302)
 
@@ -289,6 +294,10 @@ def admin_update_project(
         raise HTTPException(404)
     project.daily_hits = daily_hits
     project.status = status
+    if status == "active":
+        project.pause_reason = None
+    elif status == "paused" and project.pause_reason is None:
+        project.pause_reason = "manual"
     db.commit()
     return RedirectResponse(f"/admin/users/{project.user_id}", status_code=302)
 

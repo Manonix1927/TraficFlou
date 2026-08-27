@@ -15,11 +15,19 @@
         <h1 class="text-2xl font-bold text-white">{{ project.name }}</h1>
         <span class="text-xs px-2.5 py-1 rounded-full font-medium
           {% if project.status == 'active' %}bg-green-900/50 text-green-400 border border-green-700
+          {% elif project.pause_reason == 'credits' %}bg-red-900/40 text-red-400 border border-red-700
           {% else %}bg-slate-700 text-slate-300 border border-slate-600{% endif %}">
-          {% if project.status == 'active' %}{{ t('dash.status_active') }}{% else %}{{ t('dash.status_paused') }}{% endif %}
+          {% if project.status == 'active' %}{{ t('dash.status_active') }}
+          {% elif project.pause_reason == 'credits' %}{{ t('dash.status_paused_credits') }}
+          {% else %}{{ t('dash.status_paused') }}{% endif %}
         </span>
       </div>
       <p class="text-slate-400 text-sm mt-1">{{ project.site_url }} · <span class="text-blue-400 font-mono">{{ project.ga_tid }}</span></p>
+      {% if project.pause_reason == 'credits' %}
+      <p class="text-red-400 text-sm mt-1">
+        ⛔ {{ t('dash.status_paused_credits') }} — <a href="/billing" class="underline hover:text-red-300">{{ t('nav.billing') }}</a>
+      </p>
+      {% endif %}
     </div>
     <div class="flex items-center gap-3">
       <form method="post" action="/projects/{{ project.id }}/toggle">

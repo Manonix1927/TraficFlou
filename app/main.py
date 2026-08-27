@@ -60,6 +60,8 @@ def run_migrations():
             "ALTER TABLE projects ADD COLUMN IF NOT EXISTS pages JSONB DEFAULT '{}'::jsonb",
             "UPDATE projects SET pages_enabled = false WHERE pages_enabled IS NULL",
             "UPDATE projects SET pages = '{}'::jsonb WHERE pages IS NULL",
+            # Причина паузи — щоб відрізняти "скінчились кредити" від "зупинив сам"
+            "ALTER TABLE projects ADD COLUMN IF NOT EXISTS pause_reason VARCHAR",
         ] + common
     else:
         # SQLite: ADD COLUMN не поддерживает IF NOT EXISTS — если колонка
@@ -71,6 +73,7 @@ def run_migrations():
             "ALTER TABLE projects ADD COLUMN pages_enabled BOOLEAN DEFAULT 0",
             "ALTER TABLE projects ADD COLUMN pages JSON",
             "UPDATE projects SET pages = '{}' WHERE pages IS NULL",
+            "ALTER TABLE projects ADD COLUMN pause_reason VARCHAR",
         ] + common
 
     with engine.connect() as conn:

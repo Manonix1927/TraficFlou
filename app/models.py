@@ -60,6 +60,9 @@ class Project(Base):
 
     # Status
     status = Column(String, default="paused")         # active | paused | finished
+    # Чому проєкт на паузі: "credits" (автопауза — у клієнта скінчились
+    # кредити) | "manual" (клієнт/адмін зупинив сам) | None (ще не запускали).
+    pause_reason = Column(String, nullable=True)
     hits_sent = Column(Integer, default=0)
     hits_total = Column(Integer, default=0)           # лимит, 0 = безлимит пока есть кредиты
 

@@ -37,8 +37,10 @@ def dispatch_hits():
         for project in projects:
             user = db.query(models.User).filter(models.User.id == project.user_id).first()
             if not user or user.credits <= 0:
-                # Пауза если кредиты закончились
+                # Пауза если кредиты закончились — отдельная причина от ручной
+                # паузы, чтобы можно было показать клиенту точную причину
                 project.status = "paused"
+                project.pause_reason = "credits"
                 db.commit()
                 continue
 

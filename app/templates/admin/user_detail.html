@@ -93,8 +93,12 @@
           </div>
           <span class="text-xs px-2.5 py-1 rounded-full font-medium
             {% if p.status == 'active' %}bg-green-900/50 text-green-400 border border-green-700
+            {% elif p.pause_reason == 'credits' %}bg-red-900/40 text-red-400 border border-red-700
             {% else %}bg-slate-700 text-slate-300 border border-slate-600{% endif %}">
-            {% if p.status == 'active' %}Активен{% else %}Пауза{% endif %}
+            {% if p.status == 'active' %}Активен
+            {% elif p.pause_reason == 'credits' %}⛔ Закончились кредиты
+            {% elif p.pause_reason == 'manual' %}Пауза (клиент)
+            {% else %}Пауза{% endif %}
           </span>
           <!-- Toggle -->
           <form method="post" action="/admin/projects/{{ p.id }}/toggle">
