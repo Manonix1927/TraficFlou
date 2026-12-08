@@ -33,7 +33,7 @@ COUNTRIES = [
     ("BE", "Belgium"), ("AT", "Austria"), ("CH", "Switzerland"), ("SE", "Sweden"),
     ("NO", "Norway"), ("DK", "Denmark"), ("FI", "Finland"), ("PT", "Portugal"),
     ("GR", "Greece"), ("BG", "Bulgaria"), ("HR", "Croatia"), ("RS", "Serbia"),
-    ("TR", "Turkey"), ("US", "United States"),
+    ("TR", "Turkey"), ("US", "United States"), ("KZ", "Kazakhstan"),
 ]
 
 

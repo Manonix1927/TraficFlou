@@ -25,6 +25,7 @@ LANG_MAP = {
     "FI": "fi-FI,fi;q=0.9", "PT": "pt-PT,pt;q=0.9", "GR": "el-GR,el;q=0.9",
     "US": "en-US,en;q=0.9", "TR": "tr-TR,tr;q=0.9", "BG": "bg-BG,bg;q=0.9",
     "HR": "hr-HR,hr;q=0.9", "RS": "sr-RS,sr;q=0.9",
+    "KZ": "ru-KZ,ru;q=0.9,kk;q=0.8",
 }
 
 # source_key -> (utm_source, utm_medium, referrer)
